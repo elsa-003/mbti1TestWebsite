@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博朋克MBTI测试</title>
+    <style>
+        /* 全局样式 */
+        :root {
+            --primary: #00e6f6;
+            --secondary: #ff00ff;
+            --dark-bg: #0a0a1a;
+            --light-bg: #121228;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --border: 1px solid rgba(0, 230, 246, 0.3);
+            --shadow: 0 0 15px rgba(0, 230, 246, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Consolas', 'Microsoft Yahei', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        #matrixCode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 页面切换样式 */
+        .screen {
+            display: none;
+            padding: 30px;
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            border: var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 标题样式 */
+        .title {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px var(--primary);
+            font-size: 2.2rem;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            color: #000;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        /* 测试题样式 */
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: var(--border);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: rgba(0, 230, 246, 0.1);
+            border-color: var(--primary);
+        }
+
+        .option.selected {
+            background-color: rgba(0, 230, 246, 0.2);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        /* 进度条样式 */
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        /* 结果页样式 */
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .type-name {
+            font-size: 3rem;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .type-category {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .type-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* 维度分析样式 */
+        .dimension-analysis {
+            margin: 40px 0;
+        }
+
+        .dimension-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .dimension-bars {
+            display: grid;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dimension-bar {
+            margin-bottom: 15px;
+        }
+
+        .dimension-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+        }
+
+        .bar-container {
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar {
+            height: 100%;
+            transition: width 1s ease;
+            border-radius: 10px;
+        }
+
+        .bar-e { background: #00e6f6; }
+        .bar-i { background: #ff00ff; }
+        .bar-s { background: #00ff99; }
+        .bar-n { background: #ff9900; }
+        .bar-t { background: #0099ff; }
+        .bar-f { background: #ff3366; }
+        .bar-j { background: #9900ff; }
+        .bar-p { background: #33ff33; }
+
+        /* 标签页样式 */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: var(--border);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background-color: var(--primary);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border-top: var(--border);
+            margin-top: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* 列表样式 */
+        .feature-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-list li {
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--primary);
+        }
+
+        /* 职业和人物样式 */
+        .career-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .career-item {
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: var(--border);
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .people-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .person {
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            border: var(--border);
+        }
+
+        .person-name {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .person-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 1.8rem;
+            }
+            .type-name {
+                font-size: 2.2rem;
+            }
+            .screen {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="matrixCode"></div>
+    <div class="container">
+        <!-- 介绍页面 -->
+        <div id="introScreen" class="screen active">
+            <h1 class="title">赛博朋克 MBTI 人格测试</h1>
+            <p class="subtitle">在霓虹闪烁的夜之城，你是哪种赛博人格？</p>
+            <div style="text-align: center; margin: 30px 0; font-size: 1.1rem; line-height: 1.8;">
+                <p>MBTI 是一种人格类型理论，包含四个维度：</p>
+                <p>外向(E) / 内向(I) · 感觉(S) / 直觉(N)</p>
+                <p>思考(T) / 情感(F) · 判断(J) / 感知(P)</p>
+                <p style="margin-top: 20px;">完成以下测试，解锁你的赛博人格画像！</p>
+            </div>
+            <div class="btn-container">
+                <button id="startBtn" class="btn">开始测试</button>
+            </div>
+        </div>
+
+        <!-- 测试页面 -->
+        <div id="testScreen" class="screen">
+            <div class="progress-text" id="progressText">0% 完成</div>
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <div class="question-container">
+                <div id="questionText" class="question-text"></div>
+                <div id="optionsContainer" class="options"></div>
+            </div>
+            <div class="btn-container">
+                <button id="prevBtn" class="btn" style="display: none;">上一题</button>
+                <button id="nextBtn" class="btn">下一题</button>
+                <button id="submitBtn" class="btn" style="display: none;">提交结果</button>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="resultScreen" class="screen">
+            <div class="result-header">
+                <div id="typeName" class="type-name">INTJ</div>
+                <div id="typeCategory" class="type-category">建筑师型 · 夜之城策划者</div>
+                <div id="typeDescription" class="type-description">
+                    你是夜之城的幕后操盘手，擅长用逻辑编织未来的蓝图。在混乱的赛博世界中，你始终保持清醒的头脑，不被霓虹和欲望迷惑，专注于实现自己的长远目标。
+                </div>
+            </div>
+
+            <!-- 维度分析 -->
+            <div class="dimension-analysis">
+                <h3 class="dimension-title">人格维度分析</h3>
+                <div id="dimensionBars" class="dimension-bars"></div>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="tabs">
+                <div class="tab active" data-tab="core">核心特质</div>
+                <div class="tab" data-tab="strengths">优势 & 劣势</div>
+                <div class="tab" data-tab="career">职业适配</div>
+                <div class="tab" data-tab="famous">典型人物</div>
+            </div>
+
+            <!-- 核心特质 -->
+            <div id="coreTab" class="tab-content active">
+                <h3 style="color: var(--primary); margin-bottom: 20px; text-align: center;">思维特质</h3>
+                <ul id="thinkingTraits" class="feature-list"></ul>
+                <h3 style="color: var(--primary); margin-bottom: 20px; text-align: center; margin-top: 30px;">行为特质</h3>
+                <ul id="behaviorTraits" class="feature-list"></ul>
+            </div>
+
+            <!-- 优势劣势 -->
+            <div id="strengthsTab" class="tab-content">
+                <h3 style="color: var(--primary); margin-bottom: 20px; text-align: center;">核心优势</h3>
+                <ul id="strengthsList" class="feature-list"></ul>
+                <h3 style="color: var(--primary); margin-bottom: 20px; text-align: center; margin-top: 30px;">潜在劣势</h3>
+                <ul id="weaknessesList" class="feature-list"></ul>
+            </div>
+
+            <!-- 职业适配 -->
+            <div id="careerTab" class="tab-content">
+                <p id="careerDescription" style="text-align: center; margin-bottom: 20px; font-size: 1.1rem;"></p>
+                <div id="careerList" class="career-list"></div>
+            </div>
+
+            <!-- 典型人物 -->
+            <div id="famousTab" class="tab-content">
+                <div id="famousPeople" class="people-container"></div>
+            </div>
+
+            <!-- 重新测试按钮 -->
+            <div class="btn-container">
+                <button id="restartBtn" class="btn">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 核心变量定义
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = {
+            E: 0, I: 0,
+            S: 0, N: 0,
+            T: 0, F: 0,
+            J: 0, P: 0
+        };
+
+        // DOM元素获取
+        const introScreen = document.getElementById('introScreen');
+        const testScreen = document.getElementById('testScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const typeName = document.getElementById('typeName');
+        const typeCategory = document.getElementById('typeCategory');
+        const typeDescription = document.getElementById('typeDescription');
+        const dimensionBars = document.getElementById('dimensionBars');
+        const thinkingTraits = document.getElementById('thinkingTraits');
+        const behaviorTraits = document.getElementById('behaviorTraits');
+        const strengthsList = document.getElementById('strengthsList');
+        const weaknessesList = document.getElementById('weaknessesList');
+        const careerDescription = document.getElementById('careerDescription');
+        const careerList = document.getElementById('careerList');
+        const famousPeople = document.getElementById('famousPeople');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // 测试题目
+        const questions = [
+            {
+                text: "当你在夜之城的霓虹巷陌独行时，你更倾向于？",
+                options: [
+                    { text: "找个全息酒吧和陌生人搭讪，交换最新的黑市情报", dimension: "E", value: 2 },
+                    { text: "戴上降噪义体沉浸在自己的思绪里，规划下一步行动", dimension: "I", value: 2 },
+                    { text: "随机加入街头帮派的闲聊，感受夜之城的烟火气", dimension: "E", value: 1 },
+                    { text: "快速穿过人群，前往预定地点，避免不必要的社交", dimension: "I", value: 1 }
+                ]
+            },
+            {
+                text: "面对荒坂公司的一份高薪合约，你会如何评估？",
+                options: [
+                    { text: "关注具体的报酬、期限、风险等实际细节", dimension: "S", value: 2 },
+                    { text: "思考这份合约能带来的长期人脉和未来机会", dimension: "N", value: 2 },
+                    { text: "先确认任务的具体执行步骤和资源支持", dimension: "S", value: 1 },
+                    { text: "想象完成合约后自己的身份和地位提升", dimension: "N", value: 1 }
+                ]
+            },
+            {
+                text: "你的义体改造出了故障，导致误伤了无辜路人，你会？",
+                options: [
+                    { text: "冷静分析故障原因，先解决问题再考虑赔偿", dimension: "T", value: 2 },
+                    { text: "优先安抚受伤者，即使耽误修复义体的时间", dimension: "F", value: 2 },
+                    { text: "按规则处理，先上报给相关机构再做决定", dimension: "T", value: 1 },
+                    { text: "凭直觉做出补偿，遵循自己的道德准则", dimension: "F", value: 1 }
+                ]
+            },
+            {
+                text: "执行一次潜入 corpo 大楼的任务，你会？",
+                options: [
+                    { text: "制定详细的计划，严格按照时间表执行", dimension: "J", value: 2 },
+                    { text: "只定大致方向，根据现场情况灵活调整", dimension: "P", value: 2 },
+                    { text: "提前准备多种预案，应对各种突发情况", dimension: "J", value: 1 },
+                    { text: "随机应变，相信自己的临场反应能力", dimension: "P", value: 1 }
+                ]
+            },
+            {
+                text: "你更倾向于通过哪种方式获取夜之城的生存技能？",
+                options: [
+                    { text: "向有经验的老兵请教，学习实战技巧", dimension: "S", value: 2 },
+                    { text: "通过网络资料自学，构建完整的知识体系", dimension: "N", value: 2 },
+                    { text: "在实战中摸索，总结自己的经验", dimension: "S", value: 1 },
+                    { text: "想象各种场景，提前推演应对策略", dimension: "N", value: 1 }
+                ]
+            },
+            {
+                text: "面对帮派之间的冲突，你的态度是？",
+                options: [
+                    { text: "主动调解，维护自己的人脉关系", dimension: "E", value: 2 },
+                    { text: "远离纷争，专注于自己的目标", dimension: "I", value: 2 },
+                    { text: "加入强势一方，获取更多利益", dimension: "E", value: 1 },
+                    { text: "保持中立，观察局势变化", dimension: "I", value: 1 }
+                ]
+            },
+            {
+                text: "选择义体改造时，你的首要标准是？",
+                options: [
+                    { text: "性能数据和实际效果，用数据说话", dimension: "T", value: 2 },
+                    { text: "是否符合自己的审美和使用习惯", dimension: "F", value: 2 },
+                    { text: "性价比和维修成本", dimension: "T", value: 1 },
+                    { text: "改造后的自我认同感", dimension: "F", value: 1 }
+                ]
+            },
+            {
+                text: "完成任务后，你会如何安排后续时间？",
+                options: [
+                    { text: "制定详细的放松计划，按计划休息", dimension: "J", value: 2 },
+                    { text: "随心所欲，想做什么就做什么", dimension: "P", value: 2 },
+                    { text: "先处理完所有收尾工作，再休息", dimension: "J", value: 1 },
+                    { text: "临时决定，看当下的心情", dimension: "P", value: 1 }
+                ]
+            }
+        ];
+
+        // 人格类型描述
+        const personalityDescriptions = {
+            INTJ: {
+                name: "夜之城策划者",
+                category: "建筑师型",
+                description: "你是夜之城的幕后操盘手，擅长用逻辑编织未来的蓝图。在混乱的赛博世界中，你始终保持清醒的头脑，不被霓虹和欲望迷惑，专注于实现自己的长远目标。你相信策略胜过蛮力，喜欢掌控一切，是天生的战略家。",
+                thinkingTraits: [
+                    "擅长抽象思维和战略规划",
+                    "对事物有深刻的洞察力和预见性",
+                    "追求完美，注重逻辑和效率",
+                    "喜欢独立思考，不盲从权威"
+                ],
+                behaviorTraits: [
+                    "做事有条理，目标导向明确",
+                    "不擅长也不喜欢无意义的社交",
+                    "在压力下保持冷静和理性",
+                    "倾向于隐藏自己的真实情感"
+                ],
+                strengths: [
+                    "超强的问题解决能力",
+                    "长远的眼光和规划能力",
+                    "独立且自律，执行力强",
+                    "面对复杂情况能保持清晰思路"
+                ],
+                weaknesses: [
+                    "过于理想化，对他人要求过高",
+                    "不擅长表达情感，显得冷漠",
+                    "有时会过度分析，错失时机",
+                    "难以接受计划被打乱"
+                ],
+                careerDescription: "在夜之城，你适合成为掌控全局的角色，以下职业最能发挥你的优势：",
+                careers: [
+                    " corpo 战略顾问",
+                    "独立黑客组织领袖",
+                    "黑市交易策划者",
+                    "义体改造设计师",
+                    "佣兵团队指挥官"
+                ],
+                famousPeople: [
+                    { name: "强尼·银手", desc: "《赛博朋克2077》 - 反叛的摇滚巨星，看似冲动实则有深层规划" },
+                    { name: "摩根·黑手", desc: "《赛博朋克》系列 - 荒坂高管，冷酷的战略家" },
+                    { name: "尼奥", desc: "《黑客帝国》 - 看似普通却有战略远见的救世主" }
+                ]
+            },
+            INTP: {
+                name: "赛博空想家",
+                category: "逻辑学家型",
+                description: "你是夜之城的思想者，对一切未知的技术和理论充满好奇。你沉迷于探索义体技术、网络空间的底层逻辑，常常沉浸在自己的思维世界中。虽然不擅长世俗的社交，但你的头脑是夜之城最宝贵的财富。",
+                thinkingTraits: [
+                    "好奇心极强，喜欢探索事物本质",
+                    "逻辑思维缜密，擅长分析和推理",
+                    "喜欢抽象思考，脑洞大开",
+                    "对新知识有强烈的求知欲"
+                ],
+                behaviorTraits: [
+                    "不拘小节，生活随性",
+                    "讨厌规则和束缚，追求自由",
+                    "容易沉浸在思考中忽略现实",
+                    "表达想法时直来直去"
+                ],
+                strengths: [
+                    "创新思维能力突出",
+                    "快速学习和掌握新技术",
+                    "客观公正，不受情感影响",
+                    "能发现他人忽略的细节"
+                ],
+                weaknesses: [
+                    "执行力弱，容易半途而废",
+                    "不擅长处理实际事务",
+                    "社交能力不足，容易孤立",
+                    "对日常琐事缺乏耐心"
+                ],
+                careerDescription: "在夜之城，你的天赋适合与技术和思想打交道：",
+                careers: [
+                    "网络空间黑客",
+                    "义体技术研究员",
+                    "数据分析师",
+                    "黑市信息贩子",
+                    "独立技术顾问"
+                ],
+                famousPeople: [
+                    { name: "Alt Cunningham", desc: "《赛博朋克2077》 - 灵魂杀手的创造者，天才程序员" },
+                    { name: "瑞特", desc: "《银翼杀手》 - 善于分析的复制人猎人" },
+                    { name: "谢尔顿·库珀", desc: "《生活大爆炸》 - 天才物理学家，典型INTP" }
+                ]
+            },
+            ENTJ: {
+                name: "夜之城统治者",
+                category: "指挥官型",
+                description: "你是天生的领导者，在夜之城的混乱中能迅速建立秩序。你自信、果断，擅长动员他人为共同目标努力。无论是掌控帮派还是 corpo 部门，你都能游刃有余，是夜之城的顶级玩家。",
+                thinkingTraits: [
+                    "目标明确，结果导向",
+                    "善于战略思考和资源整合",
+                    "自信且有说服力",
+                    "快速决策，不拖泥带水"
+                ],
+                behaviorTraits: [
+                    "天生的领导者，有号召力",
+                    "喜欢掌控局面，主导一切",
+                    "直言不讳，追求效率",
+                    "在压力下表现出色"
+                ],
+                strengths: [
+                    "卓越的领导和组织能力",
+                    "强大的说服力和影响力",
+                    "快速适应变化的环境",
+                    "敢于冒险，追求成功"
+                ],
+                weaknesses: [
+                    "过于强势，不听取他人意见",
+                    "缺乏耐心，对弱者不够宽容",
+                    "容易忽视细节和他人感受",
+                    "工作狂，忽略个人生活"
+                ],
+                careerDescription: "在夜之城，你适合成为站在顶端的掌控者：",
+                careers: [
+                    " corpo 高管",
+                    "帮派领袖",
+                    "佣兵公司CEO",
+                    "黑市交易大亨",
+                    "城市规划者"
+                ],
+                famousPeople: [
+                    { name: "亚当·重锤", desc: "《赛博朋克2077》 - 荒坂的顶级打手，强势的领导者" },
+                    { name: "瑞克", desc: "《瑞克和莫蒂》 - 天才且强势的宇宙冒险家" },
+                    { name: "托尼·斯塔克", desc: "《钢铁侠》 - 自信的领导者和发明家" }
+                ]
+            },
+            ENTP: {
+                name: "赛博颠覆者",
+                category: "辩论家型",
+                description: "你是夜之城的搅局者，思维敏捷，喜欢挑战现状。你擅长发现规则的漏洞，用机智和口才周旋于各方势力之间。你的点子层出不穷，是混乱中最具创造力的存在。",
+                thinkingTraits: [
+                    "思维敏捷，反应迅速",
+                    "喜欢辩论和挑战权威",
+                    "创造力强，点子多",
+                    "善于发现机会和漏洞"
+                ],
+                behaviorTraits: [
+                    "社交能力强，能快速融入任何圈子",
+                    "喜欢冒险和新鲜事物",
+                    "幽默风趣，口才出众",
+                    "讨厌无聊和一成不变"
+                ],
+                strengths: [
+                    "出色的沟通和谈判能力",
+                    "快速适应新环境",
+                    "创新思维，解决问题有创意",
+                    "在压力下保持幽默感"
+                ],
+                weaknesses: [
+                    "缺乏耐心，容易分心",
+                    "有时过于叛逆，不计后果",
+                    "难以坚持完成长期项目",
+                    "喜欢争论，容易树敌"
+                ],
+                careerDescription: "在夜之城，你的天赋适合需要灵活应变的职业：",
+                careers: [
+                    "黑市谈判专家",
+                    "网络空间骗子",
+                    "独立记者/爆料人",
+                    "创意策划师",
+                    "风险投资家"
+                ],
+                famousPeople: [
+                    { name: "杰克·威尔斯", desc: "《赛博朋克2077》 - 健谈且善于变通的街头小子" },
+                    { name: "死侍", desc: "漫威 - 嘴炮王者，喜欢打破规则" },
+                    { name: "福尔摩斯", desc: "柯南道尔笔下 - 思维敏捷的侦探" }
+                ]
+            },
+            INFJ: {
+                name: "夜之城守望者",
+                category: "提倡者型",
+                description: "你是夜之城的良心，看似低调却有着强烈的理想主义。你能洞察他人的内心，关心社会的公平与正义。在冰冷的赛博世界中，你始终保持着人性的温度，是黑暗中的一缕光。",
+                thinkingTraits: [
+                    "洞察力强，能理解他人的情感和动机",
+                    "有强烈的价值观和道德感",
+                    "擅长长远思考，关注意义和价值",
+                    "富有同理心和直觉"
+                ],
+                behaviorTraits: [
+                    "低调内敛，不喜欢张扬",
+                    "关心他人，乐于助人",
+                    "做事有原则，坚守信念",
+                    "倾向于默默付出"
+                ],
+                strengths: [
+                    "强大的同理心和理解力",
+                    "坚定的信念和行动力",
+                    "善于建立深度的人际关系",
+                    "能看到事物的本质和价值"
+                ],
+                weaknesses: [
+                    "过于理想主义，容易失望",
+                    "难以拒绝他人，容易透支自己",
+                    "对冲突和不公正敏感",
+                    "不擅长处理琐碎的实际事务"
+                ],
+                careerDescription: "在夜之城，你适合成为守护他人的角色：",
+                careers: [
+                    "地下医生/义体修复师",
+                    "社区守护者",
+                    "心理顾问",
+                    "信息经纪人（帮助弱者）",
+                    "独立记者（揭露真相）"
+                ],
+                famousPeople: [
+                    { name: "朱迪·阿尔瓦雷兹", desc: "《赛博朋克2077》 - 善良且有原则的技术专家" },
+                    { name: "墨菲斯", desc: "《黑客帝国》 - 有信念的革命者" },
+                    { name: "伊迪丝·芬奇", desc: "《艾迪芬奇的记忆》 - 感性且有洞察力的叙事者" }
+                ]
+            },
+            INFP: {
+                name: "赛博梦想家",
+                category: "调停者型",
+                description: "你是夜之城的诗人，内心丰富且敏感。在冰冷的钢铁丛林中，你依然保持着对美好事物的向往。你追求真实的自我，讨厌虚伪和功利，是赛博世界中珍贵的理想主义者。",
+                thinkingTraits: [
+                    "内心丰富，想象力强",
+                    "注重个人价值观和内心感受",
+                    "善于思考人生的意义",
+                    "有强烈的直觉和创造力"
+                ],
+                behaviorTraits: [
+                    "内向敏感，喜欢独处",
+                    "追求真实和真诚",
+                    "富有创造力和艺术气息",
+                    "讨厌冲突和虚伪"
+                ],
+                strengths: [
+                    "强大的创造力和想象力",
+                    "真诚且有同理心",
+                    "坚持自我，不随波逐流",
+                    "能从平凡中发现美好"
+                ],
+                weaknesses: [
+                    "过于敏感，容易受伤",
+                    "缺乏行动力，容易拖延",
+                    "不擅长处理现实的功利事务",
+                    "难以接受批评和否定"
+                ],
+                careerDescription: "在夜之城，你的天赋适合与创意和情感相关的职业：",
+                careers: [
+                    "全息艺术家",
+                    "地下作家/诗人",
+                    "音乐制作人",
+                    "义体美学设计师",
+                    "心理咨询师"
+                ],
+                famousPeople: [
+                    { name: "帕南·帕尔默", desc: "《赛博朋克2077》 - 重情义且有理想的流浪者" },
+                    { name: "爱丽丝", desc: "《生化奇兵》 - 纯真且有想象力的小女孩" },
+                    { name: "梵高", desc: "历史人物 - 敏感且有创造力的艺术家" }
+                ]
+            },
+            ENFJ: {
+                name: "夜之城引路人",
+                category: "主人公型",
+                description: "你是天生的鼓舞者，能点燃他人的热情。在夜之城的黑暗中，你用自己的魅力和同理心团结他人，为共同的目标奋斗。你擅长理解他人的需求，是团队的灵魂人物。",
+                thinkingTraits: [
+                    "善于理解和激励他人",
+                    "有强烈的责任感和使命感",
+                    "注重人际关系和团队和谐",
+                    "能看到他人的潜力和价值"
+                ],
+                behaviorTraits: [
+                    "热情外向，善于社交",
+                    "乐于助人，有服务精神",
+                    "有感染力，能鼓舞他人",
+                    "善于协调和沟通"
+                ],
+                strengths: [
+                    "卓越的沟通和协调能力",
+                    "强大的同理心和感染力",
+                    "善于建立和维护人际关系",
+                    "有领导力且关心团队成员"
+                ],
+                weaknesses: [
+                    "过于在意他人的看法",
+                    "难以拒绝他人的请求",
+                    "容易将他人的问题揽到自己身上",
+                    "对批评和冲突敏感"
+                ],
+                careerDescription: "在夜之城，你适合成为连接他人的桥梁：",
+                careers: [
+                    "帮派调解人",
+                    " corpo 人力资源总监",
+                    "社区领袖",
+                    "佣兵团队政委",
+                    "公关专家"
+                ],
+                famousPeople: [
+                    { name: "威尔斯太太", desc: "《赛博朋克2077》 - 热情且关心他人的酒吧老板" },
+                    { name: "马丁·路德·金", desc: "历史人物 - 有感染力的领导者" },
+                    { name: "黛西", desc: "《了不起的盖茨比》 - 有魅力的社交中心" }
+                ]
+            },
+            ENFP: {
+                name: "赛博逐光者",
+                category: "竞选者型",
+                description: "你是夜之城的阳光，充满活力和热情。你对生活充满好奇，善于发现美好，能给身边的人带来快乐。虽然有时不够务实，但你的乐观和创造力是赛博世界中最珍贵的礼物。",
+                thinkingTraits: [
+                    "充满热情和想象力",
+                    "善于发现可能性和机会",
+                    "思维跳跃，创意丰富",
+                    "注重体验和感受"
+                ],
+                behaviorTraits: [
+                    "外向开朗，善于社交",
+                    "充满活力，热爱生活",
+                    "乐观积极，感染力强",
+                    "讨厌束缚，追求自由"
+                ],
+                strengths: [
+                    "强大的创造力和想象力",
+                    "出色的社交和沟通能力",
+                    "乐观积极，适应能力强",
+                    "能从困境中发现机会"
+                ],
+                weaknesses: [
+                    "缺乏耐心，容易分心",
+                    "不够务实，执行力弱",
+                    "情绪波动大，容易冲动",
+                    "难以坚持长期目标"
+                ],
+                careerDescription: "在夜之城，你的天赋适合充满创意和变化的职业：",
+                careers: [
+                    "全息内容创作者",
+                    "街头艺人/音乐家",
+                    "旅游向导",
+                    "活动策划师",
+                    "自由记者"
+                ],
+                famousPeople: [
+                    { name: "克里·欧罗迪恩", desc: "《赛博朋克2077》 - 充满激情的摇滚明星" },
+                    { name: "精灵王子莱戈拉斯", desc: "《魔戒》 - 活泼且充满好奇心的精灵" },
+                    { name: "菲比", desc: "《老友记》 - 古怪且充满活力的女孩" }
+                ]
+            },
+            ISFJ: {
+                name: "夜之城守护者",
+                category: "守卫者型",
+                description: "你是夜之城的基石，踏实可靠，默默守护着自己在意的人。你注重细节，认真负责，虽然不追求名利，但你的存在让身边的人感到安心。在混乱的赛博世界中，你是最值得信赖的伙伴。",
+                thinkingTraits: [
+                    "注重细节和实际情况",
+                    "有强烈的责任感和义务感",
+                    "善于观察和记住他人的需求",
+                    "务实且可靠"
+                ],
+                behaviorTraits: [
+                    "低调务实，不张扬",
+                    "关心他人，乐于助人",
+                    "做事认真，有始有终",
+                    "遵守规则，注重传统"
+                ],
+                strengths: [
+                    "可靠的执行力和责任心",
+                    "善于照顾他人的需求",
+                    "注重细节，做事严谨",
+                    "有耐心，能处理繁琐事务"
+                ],
+                weaknesses: [
+                    "过于保守，害怕改变",
+                    "难以拒绝他人，容易委屈自己",
+                    "不擅长表达自己的需求",
+                    "对批评过于敏感"
+                ],
+                careerDescription: "在夜之城，你适合成为稳定且可靠的角色：",
+                careers: [
+                    "义体维修技师",
+                    "地下医生助理",
+                    "安保人员",
+                    "档案管理员",
+                    "后勤保障专员"
+                ],
+                famousPeople: [
+                    { name: "维克托医生", desc: "《赛博朋克2077》 - 可靠且关心他人的街头医生" },
+                    { name: "山姆wise", desc: "《魔戒》 - 忠诚且可靠的守护者" },
+                    { name: "赫敏", desc: "《哈利波特》 - 细心且负责的学霸" }
+                ]
+            },
+            ISFP: {
+                name: "赛博独行侠",
+                category: "探险家型",
+                description: "你是夜之城的自由灵魂，热爱体验和感受生活。你不喜欢被规则束缚，追求真实的自我表达。无论是改装义体还是游走街头，你都按照自己的节奏生活，是赛博世界中最真实的存在。",
+                thinkingTraits: [
+                    "注重当下的体验和感受",
+                    "有强烈的审美和艺术感",
+                    "务实且注重实际体验",
+                    "善于动手和实践"
+                ],
+                behaviorTraits: [
+                    "内向低调，喜欢独处",
+                    "热爱自由，讨厌束缚",
+                    "动手能力强，善于实践",
+                    "真实坦率，不虚伪"
+                ],
+                strengths: [
+                    "出色的动手能力和实践能力",
+                    "有独特的审美和创造力",
+                    "适应能力强，随遇而安",
+                    "真实可靠，不做作"
+                ],
+                weaknesses: [
+                    "不擅长规划和长远思考",
+                    "难以应对压力和冲突",
+                    "不擅长表达自己的想法",
+                    "容易逃避问题"
+                ],
+                careerDescription: "在夜之城，你的天赋适合需要动手和创意的职业：",
+                careers: [
+                    "义体改装技师",
+                    "街头艺术家",
+                    "自由佣兵（独行）",
+                    "厨师/调酒师",
+                    "机械维修师"
+                ],
+                famousPeople: [
+                    { name: "罗格", desc: "《赛博朋克2077》 - 低调且有实力的独行侠" },
+                    { name: "里昂", desc: "《这个杀手不太冷》 - 低调且有原则的杀手" },
+                    { name: "梵高", desc: "历史人物 - 注重体验的艺术家" }
+                ]
+            },
+            ESFJ: {
+                name: "夜之城粘合剂",
+                category: "执政官型",
+                description: "你是夜之城的社交核心，善于建立和维护人际关系。你热情好客，关心他人，是团队中的粘合剂。无论是在酒吧还是 corpo 办公室，你都能让周围的人感到温暖和归属感。",
+                thinkingTraits: [
+                    "注重人际关系和和谐",
+                    "务实且注重实际效果",
+                    "有强烈的责任感和义务感",
+                    "善于理解他人的需求"
+                ],
+                behaviorTraits: [
+                    "外向热情，善于社交",
+                    "乐于助人，有服务精神",
+                    "注重传统和规则",
+                    "善于协调和调解"
+                ],
+                strengths: [
+                    "出色的社交和沟通能力",
+                    "强大的同理心和理解力",
+                    "可靠的执行力和责任心",
+                    "善于建立和谐的氛围"
+                ],
+                weaknesses: [
+                    "过于在意他人的看法",
+                    "难以拒绝他人的请求",
+                    "害怕冲突和改变",
+                    "对批评过于敏感"
+                ],
+                careerDescription: "在夜之城，你适合成为连接他人的角色：",
+                careers: [
+                    "酒吧/俱乐部老板",
+                    " corpo 公关经理",
+                    "社区组织者",
+                    "人力资源专员",
+                    "活动策划师"
+                ],
+                famousPeople: [
+                    { name: "米丝蒂", desc: "《赛博朋克2077》 - 热情且关心他人的灵媒" },
+                    { name: "莫妮卡", desc: "《老友记》 - 善于社交和照顾他人的女孩" },
+                    { name: "奥普拉", desc: "脱口秀主持人 - 善于沟通和理解他人" }
+                ]
+            },
+            ESFP: {
+                name: "赛博狂欢者",
+                category: "表演者型",
+                description: "你是夜之城的派对灵魂，热爱生活，享受当下。你善于表达自己，能给身边的人带来快乐。在霓虹闪烁的街头，你是最耀眼的存在，用热情和活力点亮整个夜之城。",
+                thinkingTraits: [
+                    "注重当下的体验和感受",
+                    "务实且注重实际效果",
+                    "有强烈的审美和表现欲",
+                    "善于观察和适应环境"
+                ],
+                behaviorTraits: [
+                    "外向开朗，善于表达",
+                    "热爱生活，享受当下",
+                    "善于表演和吸引注意力",
+                    "适应能力强，随遇而安"
+                ],
+                strengths: [
+                    "出色的社交和表达能力",
+                    "强大的适应能力和应变能力",
+                    "能给他人带来快乐和活力",
+                    "善于抓住当下的机会"
+                ],
+                weaknesses: [
+                    "缺乏长远规划，只顾眼前",
+                    "容易冲动，不计后果",
+                    "难以坚持长期目标",
+                    "对深度思考缺乏耐心"
+                ],
+                careerDescription: "在夜之城，你的天赋适合需要表现和社交的职业：",
+                careers: [
+                    "全息舞者/表演者",
+                    "夜店DJ/调酒师",
+                    "街头艺人",
+                    "销售/经纪人",
+                    "导游/体验师"
+                ],
+                famousPeople: [
+                    { name: "克莱尔", desc: "《赛博朋克2077》 - 热情且充满活力的酒吧老板" },
+                    { name: "钢铁侠", desc: "漫威 - 外向且爱表现的超级英雄" },
+                    { name: "瑞秋", desc: "《老友记》 - 活泼且爱社交的女孩" }
+                ]
+            },
+            ISTJ: {
+                name: "夜之城秩序者",
+                category: "物流师型",
+                description: "你是夜之城的秩序维护者，严谨可靠，遵守规则。在混乱的赛博世界中，你始终保持着自己的原则和节奏。你擅长处理实际事务，是任何团队都不可或缺的稳定力量。",
+                thinkingTraits: [
+                    "注重规则和秩序",
+                    "务实且注重实际效果",
+                    "逻辑清晰，善于分析",
+                    "有强烈的责任感"
+                ],
+                behaviorTraits: [
+                    "低调务实，不张扬",
+                    "做事严谨，注重细节",
+                    "遵守规则，有原则",
+                    "可靠且有耐心"
+                ],
+                strengths: [
+                    "出色的执行力和责任心",
+                    "严谨的逻辑和分析能力",
+                    "注重细节，做事可靠",
+                    "能处理繁琐的实际事务"
+                ],
+                weaknesses: [
+                    "过于保守，害怕改变",
+                    "缺乏灵活性和创造力",
+                    "不擅长表达情感",
+                    "对新事物接受缓慢"
+                ],
+                careerDescription: "在夜之城，你适合成为稳定且可靠的角色：",
+                careers: [
+                    " corpo 安保主管",
+                    "数据管理员",
+                    "财务/会计",
+                    "物流/供应链专员",
+                    "维修技师"
+                ],
+                famousPeople: [
+                    { name: "冈田和司", desc: "《赛博朋克2077》 - 严谨且有原则的 corpo 员工" },
+                    { name: "美国队长", desc: "漫威 - 遵守规则且有原则的超级英雄" },
+                    { name: "谢尔顿的妈妈", desc: "《生活大爆炸》 - 传统且可靠的母亲" }
+                ]
+            },
+            ISTP: {
+                name: "赛博技术师",
+                category: "鉴赏家型",
+                description: "你是夜之城的技术专家，动手能力极强，善于解决实际问题。你冷静理性，喜欢拆解和研究各种义体和设备。虽然不擅长社交，但你的技术能力在夜之城是硬通货。",
+                thinkingTraits: [
+                    "逻辑清晰，善于分析",
+                    "务实且注重实际效果",
+                    "好奇心强，喜欢探索机械原理",
+                    "冷静理性，善于解决问题"
+                ],
+                behaviorTraits: [
+                    "内向低调，喜欢独处",
+                    "动手能力强，善于实践",
+                    "冷静理性，不情绪化",
+                    "灵活应变，适应能力强"
+                ],
+                strengths: [
+                    "出色的动手能力和技术天赋",
+                    "冷静的问题解决能力",
+                    "灵活应变，适应能力强",
+                    "理性客观，不感情用事"
+                ],
+                weaknesses: [
+                    "缺乏长远规划，只顾眼前",
+                    "不擅长表达自己的想法",
+                    "对社交和情感事务缺乏耐心",
+                    "容易对事物失去兴趣"
+                ],
+                careerDescription: "在夜之城，你的天赋适合需要技术和动手能力的职业：",
+                careers: [
+                    "义体改装大师",
+                    "黑客（技术型）",
+                    "机械维修师",
+                    "佣兵（技术支持）",
+                    "爆破专家"
+                ],
+                famousPeople: [
+                    { name: "德克斯特·德肖恩", desc: "《赛博朋克2077》 - 冷静且务实的中间人" },
+                    { name: "蝙蝠侠", desc: "DC - 技术型超级英雄，善于解决实际问题" },
+                    { name: "瓦特", desc: "历史人物 - 务实的发明家" }
+                ]
+            },
+            ESTJ: {
+                name: "夜之城执行者",
+                category: "总经理型",
+                description: "你是夜之城的实干家，善于组织和管理，能将想法转化为实际行动。你注重效率和结果，遵守规则，是 corpo 和帮派中不可或缺的管理者。你的执行力让任何计划都能落地。",
+                thinkingTraits: [
+                    "注重效率和结果",
+                    "逻辑清晰，善于组织",
+                    "务实且注重实际效果",
+                    "有强烈的责任感"
+                ],
+                behaviorTraits: [
+                    "外向直接，善于指挥",
+                    "做事果断，注重效率",
+                    "遵守规则，有原则",
+                    "善于组织和管理"
+                ],
+                strengths: [
+                    "出色的组织和管理能力",
+                    "强大的执行力和责任心",
+                    "果断的决策能力",
+                    "善于处理实际事务"
+                ],
+                weaknesses: [
+                    "过于强势，不听取他人意见",
+                    "缺乏灵活性，不懂变通",
+                    "对他人的情感需求不够敏感",
+                    "难以接受批评和失败"
+                ],
+                careerDescription: "在夜之城，你适合成为高效的管理者和执行者：",
+                careers: [
+                    " corpo 运营总监",
+                    "帮派二把手（执行者）",
+                    "安保公司经理",
+                    "物流/供应链主管",
+                    "项目经理"
+                ],
+                famousPeople: [
+                    { name: "梅瑞德斯·斯托特", desc: "《赛博朋克2077》 - 高效且强势的 corpo 高管" },
+                    { name: "乔布斯", desc: "苹果创始人 - 强势且注重效率的管理者" },
+                    { name: "巴顿", desc: "《复仇者联盟》 - 务实且果断的指挥官" }
+                ]
+            },
+            ESTP: {
+                name: "赛博投机者",
+                category: "企业家型",
+                description: "你是夜之城的机会主义者，反应迅速，善于抓住眼前的机会。你喜欢冒险和挑战，能在瞬息万变的赛博世界中快速做出决策。你的务实和果敢让你总能在混乱中获利。",
+                thinkingTraits: [
+                    "注重实际效果和眼前利益",
+                    "反应迅速，善于应变",
+                    "务实且注重行动",
+                    "善于发现机会"
+                ],
+                behaviorTraits: [
+                    "外向直接，善于社交",
+                    "喜欢冒险和挑战",
+                    "果断务实，不拖泥带水",
+                    "适应能力强，灵活应变"
+                ],
+                strengths: [
+                    "出色的应变和决策能力",
+                    "强大的行动力和执行力",
+                    "善于发现和抓住机会",
+                    "适应能力强，能快速调整"
+                ],
+                weaknesses: [
+                    "过于追求短期利益，缺乏长远规划",
+                    "容易冲动，不计后果",
+                    "对深度思考和理论缺乏耐心",
+                    "难以坚持长期目标"
+                ],
+                careerDescription: "在夜之城，你的天赋适合需要冒险和应变的职业：",
+                careers: [
+                    "黑市交易商",
+                    "佣兵（突击手）",
+                    "投机商人",
+                    "私家侦探",
+                    "安保顾问"
+                ],
+                famousPeople: [
+                    { name: "杰克·威尔斯", desc: "《赛博朋克2077》 - 务实且敢闯的街头小子" },
+                    { name: "托尼·蒙大拿", desc: "《疤面煞星》 - 敢闯敢拼的投机者" },
+                    { name: "汉·索罗", desc: "《星球大战》 - 善于冒险的走私者" }
+                ]
+            }
+        };
+
+        // 初始化函数
+        function init() {
+            // 初始化答案数组
+            answers = new Array(questions.length).fill(null);
+            
+            // 绑定事件
+            startBtn.addEventListener('click', startTest);
+            nextBtn.addEventListener('click', goToNextQuestion);
+            prevBtn.addEventListener('click', goToPrevQuestion);
+            submitBtn.addEventListener('click', showResult);
+            restartBtn.addEventListener('click', restartTest);
+            
+            // 设置标签页切换
+            setupTabs();
+            
+            // 创建矩阵背景
+            createMatrixBackground();
+        }
+
+        // 开始测试
+        function startTest() {
+            introScreen.classList.remove('active');
+            testScreen.classList.add('active');
+            currentQuestion = 0;
+            updateQuestion();
+            updateProgress();
+        }
+
+        // 更新当前题目
+        function updateQuestion() {
+            // 获取当前题目
+            const question = questions[currentQuestion];
+            questionText.textContent = `${currentQuestion + 1}. ${question.text}`;
+            
+            // 清空选项容器
+            optionsContainer.innerHTML = '';
+            
+            // 创建选项
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = `option ${answers[currentQuestion] === index ? 'selected' : ''}`;
+                optionElement.textContent = option.text;
+                optionElement.addEventListener('click', () => {
+                    // 取消其他选项的选中状态
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    // 选中当前选项
+                    optionElement.classList.add('selected');
+                    // 保存答案
+                    answers[currentQuestion] = index;
+                });
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 更新按钮显示状态
+            prevBtn.style.display = currentQuestion > 0 ? 'inline-block' : 'none';
+            nextBtn.style.display = currentQuestion < questions.length - 1 ? 'inline-block' : 'none';
+            submitBtn.style.display = currentQuestion === questions.length - 1 ? 'inline-block' : 'none';
+        }
+
+        // 上一题
+        function goToPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                updateQuestion();
+                updateProgress();
+            }
+        }
+
+        // 下一题
+        function goToNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                // 检查是否选择了答案
+                if (answers[currentQuestion] === null) {
+                    alert('请选择一个选项后继续！');
+                    return;
+                }
+                currentQuestion++;
+                updateQuestion();
+                updateProgress();
+            }
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${Math.round(progress)}% 完成`;
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 重置分数
+            scores = {
+                E: 0, I: 0,
+                S: 0, N: 0,
+                T: 0, F: 0,
+                J: 0, P: 0
+            };
+
+            // 遍历所有答案，计算各维度得分
+            answers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== null) {
+                    const option = questions[questionIndex].options[answerIndex];
+                    const dimension = option.dimension;
+                    const value = option.value;
+                    scores[dimension] += value;
+                }
+            });
+
+            // 确定每个维度的倾向
+            const personalityType = 
+                (scores.E > scores.I ? 'E' : 'I') +
+                (scores.S > scores.N ? 'S' : 'N') +
+                (scores.T > scores.F ? 'T' : 'F') +
+                (scores.J > scores.P ? 'J' : 'P');
+
+            return personalityType;
+        }
+
+        // 显示结果
+        function showResult() {
+            // 检查是否所有题目都已回答
+            if (answers.some(answer => answer === null)) {
+                alert('请完成所有题目后提交！');
+                return;
+            }
+            
+            // 切换到结果页面
+            testScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+
+            // 获取人格类型
+            const type = calculateResult();
+            const personality = personalityDescriptions[type] || personalityDescriptions['INTJ'];
+
+            // 更新结果页面内容
+            typeName.textContent = type;
+            typeCategory.textContent = `${personality.name} · ${personality.category}`;
+            typeDescription.textContent = personality.description;
+
+            // 生成维度分析条形图
+            generateDimensionBars();
+
+            // 填充特征列表
+            fillList(thinkingTraits, personality.thinkingTraits);
+            fillList(behaviorTraits, personality.behaviorTraits);
+            fillList(strengthsList, personality.strengths);
+            fillList(weaknessesList, personality.weaknesses);
+
+            // 填充职业信息
+            careerDescription.textContent = personality.careerDescription;
+            fillCareerList(personality.careers);
+
+            // 填充著名人物
+            fillFamousPeople(personality.famousPeople);
+        }
+
+        // 生成维度分析条形图
+        function generateDimensionBars() {
+            dimensionBars.innerHTML = '';
+            
+            // 定义维度配置
+            const dimensions = [
+                { name: '外向(E) / 内向(I)', a: 'E', b: 'I', barClassA: 'bar-e', barClassB: 'bar-i' },
+                { name: '感觉(S) / 直觉(N)', a: 'S', b: 'N', barClassA: 'bar-s', barClassB: 'bar-n' },
+                { name: '思考(T) / 情感(F)', a: 'T', b: 'F', barClassA: 'bar-t', barClassB: 'bar-f' },
+                { name: '判断(J) / 感知(P)', a: 'J', b: 'P', barClassA: 'bar-j', barClassB: 'bar-p' }
+            ];
+
+            dimensions.forEach(dimension => {
+                const total = scores[dimension.a] + scores[dimension.b];
+                const percentageA = total > 0 ? (scores[dimension.a] / total) * 100 : 50;
+                const percentageB = 100 - percentageA;
+
+                // 创建维度条容器
+                const dimensionBar = document.createElement('div');
+                dimensionBar.className = 'dimension-bar';
+
+                // 创建维度标签
+                const dimensionLabel = document.createElement('div');
+                dimensionLabel.className = 'dimension-label';
+                dimensionLabel.innerHTML = `
+                    <span class="dimension-name">${dimension.name}</span>
+                    <span class="dimension-value">${scores[dimension.a]} : ${scores[dimension.b]}</span>
+                `;
+
+                // 创建条形图容器
+                const barContainer = document.createElement('div');
+                barContainer.className = 'bar-container';
+
+                // 创建A维度条形
+                const barA = document.createElement('div');
+                barA.className = `bar ${dimension.barClassA}`;
+                barA.style.width = '0%';
+                barA.style.position = 'absolute';
+                barA.style.left = '0';
+
+                // 创建B维度条形
+                const barB = document.createElement('div');
+                barB.className = `bar ${dimension.barClassB}`;
+                barB.style.width = '0%';
+                barB.style.position = 'absolute';
+                barB.style.right = '0';
+
+                // 组装元素
+                barContainer.appendChild(barA);
+                barContainer.appendChild(barB);
+                dimensionBar.appendChild(dimensionLabel);
+                dimensionBar.appendChild(barContainer);
+                dimensionBars.appendChild(dimensionBar);
+
+                // 动画效果：延迟显示条形图
+                setTimeout(() => {
+                    barA.style.width = `${percentageA}%`;
+                    barB.style.width = `${percentageB}%`;
+                }, 100);
+            });
+        }
+
+        // 填充列表数据
+        function fillList(listElement, items) {
+            listElement.innerHTML = '';
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                listElement.appendChild(li);
+            });
+        }
+
+        // 填充职业列表
+        function fillCareerList(careers) {
+            careerList.innerHTML = '';
+            careers.forEach(career => {
+                const careerItem = document.createElement('div');
+                careerItem.className = 'career-item';
+                careerItem.textContent = career;
+                careerList.appendChild(careerItem);
+            });
+        }
+
+        // 填充著名人物
+        function fillFamousPeople(people) {
+            famousPeople.innerHTML = '';
+            people.forEach(person => {
+                const personElement = document.createElement('div');
+                personElement.className = 'person';
+                personElement.innerHTML = `
+                    <div class="person-name">${person.name}</div>
+                    <div class="person-desc">${person.desc}</div>
+                `;
+                famousPeople.appendChild(personElement);
+            });
+        }
+
+        // 设置标签页切换功能
+        function setupTabs() {
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有标签页的active类
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // 给当前点击的标签页添加active类
+                    tab.classList.add('active');
+                    
+                    // 获取目标标签页内容
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // 移除所有内容的active类
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    // 显示对应的内容
+                    document.getElementById(`${tabId}Tab`).classList.add('active');
+                });
+            });
+        }
+
+        // 重新开始测试
+        function restartTest() {
+            // 重置状态
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            scores = {
+                E: 0, I: 0,
+                S: 0, N: 0,
+                T: 0, F: 0,
+                J: 0, P: 0
+            };
+            
+            // 切换回介绍页面
+            resultScreen.classList.remove('active');
+            introScreen.classList.add('active');
+            
+            // 重置进度条
+            progressBar.style.width = '0%';
+            progressText.textContent = '0% 完成';
+        }
+
+        // 创建矩阵数字雨背景效果
+        function createMatrixBackground() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const container = document.getElementById('matrixCode');
+            
+            // 设置canvas尺寸
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            container.appendChild(canvas);
+            
+            // 矩阵雨效果配置
+            const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲンガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポ';
+            const columns = Math.floor(canvas.width / 20);
+            const drops = [];
+            
+            // 初始化雨滴位置
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.random() * -100;
+            }
+            
+            // 绘制矩阵雨
+            function drawMatrix() {
+                // 半透明黑色背景，创建拖影效果
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // 设置文字样式
+                ctx.fillStyle = '#00e6f6';
+                ctx.font = '15px monospace';
+                
+                // 绘制每一列的字符
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * 20, drops[i] * 20);
+                    
+                    // 如果雨滴到底部，随机重置位置
+                    if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    
+                    // 下落
+                    drops[i]++;
+                }
+            }
+            
+            // 开始动画
+            setInterval(drawMatrix, 35);
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
